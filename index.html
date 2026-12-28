@@ -77,6 +77,25 @@
   .cap h2 em{color:var(--red);font-style:normal}
   .cap.c1{top:14vh}.cap.c2{top:16vh}.cap.c3{bottom:16vh}
 
+  /* ---- EXPLODED VIEW ---- */
+  .explode{position:relative;height:300vh}
+  .explode .estage{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .ecar{position:relative;width:min(92vw,1080px);aspect-ratio:16/9}
+  .ecar .strip{position:absolute;left:0;width:100%;height:16.6667%;background-image:url("https://d8j0ntlcm91z4.cloudfront.net/user_3O6Hgdo6QB7Y8dwJjFM3XVlTi2t/hf_20261228_121802_8a45febe-4ca3-4d7a-9674-72dfe0077bdc.png");background-size:100% 600%;background-repeat:no-repeat;will-change:transform}
+  .ecar .s0{top:0;background-position:0 0}
+  .ecar .s1{top:16.6667%;background-position:0 20%}
+  .ecar .s2{top:33.3333%;background-position:0 40%}
+  .ecar .s3{top:50%;background-position:0 60%}
+  .ecar .s4{top:66.6667%;background-position:0 80%}
+  .ecar .s5{top:83.3333%;background-position:0 100%}
+  .estage::after{content:"";position:absolute;inset:0;background:radial-gradient(75% 80% at 50% 50%,transparent 42%,rgba(5,5,5,.9) 100%);pointer-events:none;z-index:2}
+  .etitle{position:absolute;top:13vh;left:0;right:0;text-align:center;z-index:5;opacity:0;transition:opacity .3s}
+  .etitle h2{font-size:clamp(34px,7vw,96px);font-weight:800;letter-spacing:-.04em}
+  .etitle h2 em{color:var(--red);font-style:normal}
+  .elabels{position:absolute;inset:0;z-index:6;pointer-events:none}
+  .elabel{position:absolute;color:var(--text);font-size:clamp(11px,1.3vw,14px);letter-spacing:.18em;text-transform:uppercase;opacity:0;transform:translateY(6px);transition:opacity .5s,transform .5s;white-space:nowrap}
+  .elabel span{color:var(--red)}
+
   /* ---- generic sections ---- */
   section.block{padding:clamp(80px,14vh,180px) clamp(22px,7vw,120px);position:relative}
   .reveal{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
@@ -155,6 +174,9 @@
     .split .media{aspect-ratio:16/10}
     .specs .row{font-size:14px;gap:12px}
     .gallery{grid-auto-rows:15vh}
+    .elabels{display:none}
+    .etitle{top:16vh}
+    .explode{height:240vh}
   }
 </style>
 </head>
@@ -190,6 +212,23 @@
     <div class="cap c1" data-in="0.02" data-hold="0.18" data-out="0.30"><h2>Ignition<em>.</em></h2></div>
     <div class="cap c2" data-in="0.38" data-hold="0.55" data-out="0.68"><h2>Every&nbsp;angle.</h2></div>
     <div class="cap c3" data-in="0.74" data-hold="0.88" data-out="0.98"><h2>Nothing&nbsp;<em>wasted.</em></h2></div>
+  </div>
+</div>
+
+<!-- EXPLODED VIEW -->
+<div class="explode" id="explode">
+  <div class="estage">
+    <div class="ecar">
+      <div class="strip s0"></div><div class="strip s1"></div><div class="strip s2"></div>
+      <div class="strip s3"></div><div class="strip s4"></div><div class="strip s5"></div>
+    </div>
+    <div class="etitle"><h2>Exploded<em>.</em></h2></div>
+    <div class="elabels">
+      <div class="elabel" style="top:27%;right:70%;text-align:right">Flat&#8209;six&ensp;<span>388 hp</span></div>
+      <div class="elabel" style="top:43%;left:70%"><span>8&#8209;speed</span>&ensp;PDK</div>
+      <div class="elabel" style="top:60%;right:70%;text-align:right">Rear&#8209;engine</div>
+      <div class="elabel" style="top:74%;left:70%">Rear&#8209;wheel&ensp;<span>drive</span></div>
+    </div>
   </div>
 </div>
 
@@ -325,6 +364,24 @@
     });
   }
   addEventListener('scroll',onScroll);addEventListener('resize',onScroll);onScroll();
+
+  // exploded-view: slice the car apart on scroll, reassemble by the end
+  var explode=document.getElementById('explode');
+  var strips=document.querySelectorAll('.ecar .strip');
+  var etitle=document.querySelector('.etitle');
+  var elabels=document.querySelectorAll('.elabel');
+  function onExplode(){
+    if(!explode)return;
+    var r=explode.getBoundingClientRect();
+    var total=explode.offsetHeight-window.innerHeight;
+    var p=clamp((-r.top)/total);
+    var spread=Math.sin(p*Math.PI);
+    var gap=window.innerHeight*0.058;
+    strips.forEach(function(s,idx){s.style.transform='translateY('+((idx-2.5)*gap*spread)+'px)';});
+    etitle.style.opacity=(p>0.12&&p<0.92)?1:0;
+    elabels.forEach(function(l,idx){var on=p>(0.34+idx*0.07)&&p<0.95;l.style.opacity=on?1:0;l.style.transform=on?'none':'translateY(6px)';});
+  }
+  addEventListener('scroll',onExplode);addEventListener('resize',onExplode);onExplode();
 
   // reveal on scroll
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:0.18});
